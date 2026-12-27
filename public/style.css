@@ -29,7 +29,7 @@ small,.s{font-size:15px}small{display:block}.soft,small,.lead{color:var(--soft)}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#050d22d9,#050d2200 58%),linear-gradient(0deg,var(--night),#07112a00 24%)}
 .hero h1{max-width:9ch;font-size:clamp(58px,9.4vw,148px);line-height:.94}.hero p{max-width:34ch;font-size:clamp(18px,1.5vw,21px);margin-block:26px 34px}.hero .btn.line:hover{color:#07112a}
 .band{padding-block:clamp(64px,9vw,136px)}.first{padding-top:clamp(44px,6vw,84px)}.hd{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,52px)}.hd p{color:var(--soft);font-size:19px;max-width:56ch}
-.hero picture{display:contents}
+.hero picture{position:absolute;inset:0;z-index:-2}.hero .w{grid-area:1/1}
 /* perfume cards */
 .shot{display:block;position:relative;overflow:hidden;aspect-ratio:4/5;background:var(--deep)}.shot img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--e)}.shot.none{display:grid;place-items:center;font:80px/1 Italiana,serif;color:var(--soft)}
 .card{text-decoration:none;display:grid;gap:16px;align-content:start}.card:hover .shot img,.house:hover .shot img{transform:scale(1.045)}.cap{display:grid;grid-template-columns:1fr auto;gap:2px 18px}.cap b{font-weight:500;font-size:19px;line-height:1.3}.cap small{grid-column:1/-1}
