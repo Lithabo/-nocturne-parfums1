@@ -34,6 +34,15 @@ document.addEventListener('submit', e => {
 });
 $('[data-bag]').addEventListener('click', e => { if (own || e.metaKey || e.ctrlKey) return; e.preventDefault(); ask('/bag'); });
 drawer.addEventListener('click', e => { if (e.target === drawer || e.target.closest('.x')) drawer.close(); });
+// Show or hide what you typed in a password box. It hides again before the form is sent.
+for (const i of document.querySelectorAll('input[type=password][autocomplete$="-password"]')) {
+  const w = document.createElement('span'), b = document.createElement('button'), l = i.closest('label'), name = l?.firstChild?.textContent.trim() || 'Password', h = l && $('small', l);
+  const set = on => { i.type = on ? 'text' : 'password'; b.textContent = on ? 'Hide' : 'Show'; b.setAttribute('aria-label', (on ? 'Hide: ' : 'Show: ') + name); };
+  w.className = 'pw'; b.type = 'button'; i.setAttribute('aria-label', name); if (h) { h.id ||= 'hint-' + i.name; i.setAttribute('aria-describedby', h.id); }
+  i.autocapitalize = 'none'; i.spellcheck = false; i.setAttribute('autocorrect', 'off');
+  i.replaceWith(w); w.append(i, b); set(false);
+  b.addEventListener('click', () => set(i.type === 'password')); i.form?.addEventListener('submit', () => set(false)); addEventListener('pagehide', () => set(false));
+}
 // Makes a phone photo small enough to load fast, and drops hidden details like where it was taken.
 for (const i of document.querySelectorAll('[data-shrink]')) i.addEventListener('change', async () => {
   const f = i.files[0]; if (!f) return;
