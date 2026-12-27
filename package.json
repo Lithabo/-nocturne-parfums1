@@ -1,21 +1,16 @@
 {
-  "name": "nocturne-commerce",
-  "version": "1.0.0",
+  "name": "nocturne-parfums",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=22"
-  },
+  "engines": { "node": ">=22" },
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js",
-    "db:setup": "node --env-file-if-exists=.env setup.js",
-    "check": "node --check server.js && node --check setup.js && node --check db.js && node --check notifications.js && node --check public/shop.js && node --check public/contact.js && node --check private/dashboard.js"
+    "dev": "tsx watch scripts/serve.ts",
+    "start": "tsx scripts/serve.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test test/*.test.ts",
+    "build": "node scripts/build.mjs"
   },
-  "dependencies": {
-    "express": "^5.1.0",
-    "express-rate-limit": "^8.1.0",
-    "pdfkit": "^0.17.2",
-    "pg": "^8.16.3",
-    "zod": "^4.1.0"
-  }
+  "dependencies": { "@hono/node-server": "1.19.9", "hono": "4.13.27", "pdf-lib": "1.17.1", "pg": "8.20.0", "qrcode": "1.5.4" },
+  "devDependencies": { "@fontsource-variable/dm-sans": "^5.2.0", "@fontsource/italiana": "^5.2.0", "@types/node": "^22.0.0", "@types/pg": "^8.11.0", "@types/qrcode": "^1.5.5", "esbuild": "^0.25.0", "sharp": "^0.34.0", "tsx": "^4.20.0", "typescript": "^5.8.0" }
 }

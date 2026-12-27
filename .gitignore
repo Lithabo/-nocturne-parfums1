@@ -1,22 +1,8 @@
-.env
-node_modules/
-# Dependencies
-node_modules/
-
-# Environment variables
+node_modules
 .env
 .env.*
 !.env.example
-
-# Logs
+.vercel
+public/img
+public/fonts
 *.log
-npm-debug.log*
-
-# Build files
-dist/
-build/
-.next/
-
-# System files
-.DS_Store
-Thumbs.db
