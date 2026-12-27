@@ -1,16 +1,17 @@
 import { Hono } from 'hono';
 import { setCookie } from 'hono/cookie';
 import { allow, ip } from './auth.ts';
+import { FindForm } from './find.tsx';
 import { forAll, type Q } from './db.ts';
 import { mailOn, sendMail } from './mail.ts';
 import { keys, PayProblem, settle, start } from './pay.ts';
 import { orderPdf } from './pdf.ts';
 import { type Bag, bagText, type C, emailOf, type Env, kinds, long, notSpam, Oops, OPEN, phoneOf, provinceOf, provinces, text, uuid } from './rules.ts';
-import { Card, day, Field, Guard, many, Note, Page, Qty, rand, Select, Shot, src } from './ui.tsx';
+import { Arch, Banner, Card, day, Field, Guard, many, Note, Page, Qty, rand, Select, Shot, src } from './ui.tsx';
 
 export const shop = new Hono<Env>();
-const COLS = 'p.id, p.slug, p.name, p.kind, p.size, p.price_cents, p.stock, p.story, p.top, p.heart, p.base, p.ingredients, p.picture_id, p.art, p.store_id, s.slug AS shop_slug, s.name AS shop, s.house, s.subaccount, s.delivery_cents, s.free_over_cents, s.delivery_note, s.town, s.province';
-const LIVE = `FROM product p JOIN store s ON s.id = p.store_id WHERE p.live AND ${OPEN}`;
+export const COLS = 'p.id, p.slug, p.name, p.kind, p.size, p.price_cents, p.stock, p.story, p.top, p.heart, p.base, p.ingredients, p.picture_id, p.art, p.store_id, s.slug AS shop_slug, s.name AS shop, s.house, s.subaccount, s.delivery_cents, s.free_over_cents, s.delivery_note, s.town, s.province';
+export const LIVE = `FROM product p JOIN store s ON s.id = p.store_id WHERE p.live AND ${OPEN}`;
 export const count = (b: Bag) => [...b.values()].reduce((a, n) => a + n, 0);
 export const base = (c: C) => ({ user: c.get('user'), bag: count(c.get('bag')) });
 const save = (c: C, b: Bag) => { c.set('bag', b); setCookie(c, 'bag', bagText(b), { path: '/', httpOnly: true, sameSite: 'Lax', secure: process.env.NODE_ENV === 'production', maxAge: 60 * 86400 }); };
@@ -25,17 +26,19 @@ shop.get('/', async c => {
   const all = await forAll(q => q(`SELECT ${COLS} ${LIVE} ORDER BY s.house DESC, p.position, p.created_at LIMIT 60`));
   const mine = all.filter(p => p.house).slice(0, 3), others = all.filter(p => !p.house).slice(0, 6);
   return c.html(<Page title="Nocturne" index over {...base(c)} image="/img/hero-1600.webp">
-    <section class="hero"><picture><source media="(max-width:760px)" srcset="/img/tall-900.webp" /><img src="/img/hero-1600.webp" srcset="/img/hero-1600.webp 1600w, /img/hero-2600.webp 2600w" sizes="100vw" width="2600" height="1462" alt="A bottle of Nocturne on a marble table in a jazz club at night" fetchpriority="high" /></picture>
-      <div class="w"><h1>The art of after dark</h1><p>Perfume for the hours when the lights go down, made by South African houses.</p><div class="row"><a class="btn" href="/perfumes">Shop perfumes</a><a class="btn line" href="/sell">Sell your own</a></div></div></section>
-    {mine.length > 0 && <section class="band w" id="collection"><div class="hd"><h2>The Blue Hour</h2><p>One scent, three ways to wear it. Juniper, cedar and amber, from our own house.</p></div><div class={'trio t' + mine.length}>{mine.map(p => <Card p={p} />)}</div></section>}
+    <section class="hero"><video id="film" data-src="/img/hero.mp4" muted loop playsinline aria-hidden="true" tabindex={-1}></video><picture><source media="(max-width:760px)" srcset="/img/tall-900.webp" /><img src="/img/hero-1600.webp" srcset="/img/hero-1600.webp 1600w, /img/hero-2600.webp 2600w" sizes="100vw" width="2600" height="1462" alt="A bottle of Nocturne on a marble table in a jazz club at night" fetchpriority="high" /></picture>
+      <div class="w"><h1>The art of after dark</h1><p>Perfume for the hours when the lights go down, made by South African houses.</p><div class="row"><a class="btn" href="/perfumes">Shop perfumes</a><a class="btn line" href="/find">Find your scent</a></div></div></section>
+    {mine.length > 0 && <section class="stage" id="collection"><img class="set" src="/img/stage-1600.webp" srcset="/img/stage-1000.webp 1000w, /img/stage-1600.webp 1600w, /img/stage-2600.webp 2600w" sizes="(max-width:900px) 180vw, 100vw" alt="" width="1600" height="900" loading="lazy" />
+      <div class="hd"><h2>The Blue Hour</h2><p>One scent, three ways to wear it.</p></div><div class="cast">{mine.map(p => <a href={`/perfume/${p.shop_slug}/${p.slug}`} class={'on-' + (p.art ?? 'photo')} data-vt={p.id}><span class="stand">{p.art && !p.picture_id ? <img src={`/img/cut-${p.art}.webp`} alt="" loading="lazy" /> : <Arch p={p} />}</span><span class="cap"><b>{p.name.replace('The Blue Hour ', '')}</b><small>{p.size}</small><span>{rand(p.price_cents)}</span></span></a>)}</div></section>}
     <section class="night" aria-labelledby="night-h"><h2 id="night-h" class="sr">How the scent changes through the night</h2>
       {night.map((n, i) => <input type="radio" name="hour" id={'h-' + n.id} class={'r-' + n.id} checked={i === 0} />)}
       {night.map(n => <img class={'p-' + n.id} src={`/img/${n.id}-1600.webp`} srcset={`/img/${n.id}-900.webp 900w, /img/${n.id}-1600.webp 1600w`} sizes="100vw" alt="" width="1600" height="900" loading="lazy" />)}
       <div class="w">{night.map(n => <div class={'say p-' + n.id}><p class="big">{n.name}</p><p>{n.say}</p></div>)}
         <div class="hours" aria-label="Choose a part of the night">{night.map(n => <label for={'h-' + n.id} class={'l-' + n.id}>{n.when}</label>)}</div></div></section>
-    {others.length > 0 && <section class="band w"><div class="hd"><h2>From other houses</h2><p>Independent perfumers who sell on Nocturne. <a href="/houses">See every house</a></p></div><div class="grid">{others.map(p => <Card p={p} house />)}</div></section>}
-    <section class="seller"><img src="/img/counter-1600.webp" srcset="/img/counter-900.webp 900w, /img/counter-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" /><div class="w"><h2>You make perfume. Sell it here.</h2><p>Open your own shop on Nocturne, set your prices and get your orders and invoices in one place. Buyers pay by card, and your share goes to your bank.</p><a class="btn" href="/sell">Open a shop</a></div></section>
-    <section class="band w qa"><h2>Good to know</h2><div>
+    <section class="silkband"><div class="w"><figure class="lady"><img src="/img/lady-900.webp" alt="A woman in a green satin dress smells the perfume on her wrist" width="900" height="1125" loading="lazy" /></figure><div><h2>Which one is yours?</h2><p class="lead">Tell us what you love. We read every perfume here and choose for you.</p><FindForm /></div></div></section>
+    {others.length > 0 && <section class="band w"><div class="hd mid"><h2>From other houses</h2><p>Independent perfumers who sell on Nocturne. <a href="/houses">See every house</a></p></div><div class="grid">{others.map(p => <Card p={p} house />)}</div></section>}
+    <section class="seller"><img src="/img/counter-1600.webp" srcset="/img/counter-900.webp 900w, /img/counter-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" loading="lazy" /><div class="w"><h2>You make perfume. Sell it here.</h2><p>Open your own shop, upload your perfumes and set your prices. Buyers pay by card, and your share goes to your bank.</p><a class="btn" href="/sell">See how it works</a></div></section>
+    <section class="band w qa"><div><img class="deco" src="/deco.svg" alt="" width="240" height="62" loading="lazy" /><h2>Good to know</h2></div><div>
       <details><summary>Is it safe to pay here?</summary><p>Yes. You pay on Paystack’s own secure page, and we never see your card number. Your bank may ask you to approve the payment in its app or with a one-time code.</p></details>
       <details><summary>Who sends my perfume?</summary><p>The house you buy from. Its name, delivery price and contact details are on its shop page and on your invoice.</p></details>
       <details><summary>Can I send something back?</summary><p>Yes. You can cancel an online order within 7 days of getting it. Read the <a href="/help">delivery and returns page</a> for how it works.</p></details>
@@ -47,20 +50,20 @@ const sorts: [string, string][] = [['', 'Newest first'], ['low', 'Lowest price f
 shop.get('/perfumes', async c => {
   const f = c.req.query(), q = (f.q ?? '').trim().slice(0, 60), kind = kinds.includes(f.kind ?? '') ? f.kind! : '', sort = f.sort === 'low' ? 'p.price_cents' : f.sort === 'high' ? 'p.price_cents DESC' : 's.house DESC, p.created_at DESC, p.position';
   const list = await forAll(x => x(`SELECT ${COLS} ${LIVE} AND ($1 = '' OR concat_ws(' ', p.name, s.name, p.kind, p.top, p.heart, p.base, p.story) ILIKE '%' || $1 || '%') AND ($2 = '' OR p.kind = $2) ORDER BY ${sort} LIMIT 120`, [q.replace(/[\\%_]/g, '\\$&'), kind]));
-  return c.html(<Page title="Perfumes" index {...base(c)}><div class="w band first"><div class="hd"><h1>Perfumes</h1><p>{q || kind ? `${many(list.length, 'perfume')} found.` : 'Search by a name, a house or a note you love, like amber or rose.'}</p></div>
+  return c.html(<Page title="Perfumes" index {...base(c)}><Banner title="Perfumes"><p>{q || kind ? `${many(list.length, 'perfume')} found.` : 'Search by a name, a house or a note you love, like amber or rose.'}</p></Banner><div class="w band first">
     <form class="find" method="get" role="search"><label>Search<input type="search" name="q" value={q} maxlength={60} /></label><Select label="Kind" name="kind" options={[['', 'Every kind'], ...kinds.map(k => [k, k] as [string, string])]} value={kind} optional /><Select label="Order" name="sort" options={sorts} value={f.sort ?? ''} optional /><button class="btn line">Show</button></form>
     {list.length ? <div class="grid">{list.map((p, i) => <Card p={p} house eager={i < 3} />)}</div> : <p class="none">Nothing matches that yet. Try one word, or <a href="/perfumes">see everything</a>.</p>}</div></Page>);
 });
 shop.get('/houses', async c => {
   const list = await forAll(q => q(`SELECT s.*, (SELECT count(*) FROM product p WHERE p.store_id = s.id AND p.live) AS n, x.art, x.picture_id, x.name AS pname FROM store s JOIN LATERAL (SELECT art, picture_id, name FROM product p WHERE p.store_id = s.id AND p.live ORDER BY position, created_at LIMIT 1) x ON true WHERE ${OPEN} ORDER BY s.house DESC, s.name`));
-  return c.html(<Page title="Perfume houses" index {...base(c)}><div class="w band first"><div class="hd"><h1>Perfume houses</h1><p>Each house makes, packs and sends its own perfume. We check every house before its shop opens.</p></div>
-    <div class="houses">{list.map(s => <a class="house" href={'/houses/' + s.slug}><Shot p={{ ...s, id: s.slug, name: s.pname }} /><span><b>{s.name}</b><small>{s.town}, {s.province}. {many(s.n, 'perfume')}</small></span></a>)}
-      <a class="house open" href="/sell"><span><b>Your house here</b><small>Open a shop on Nocturne</small></span></a></div></div></Page>);
+  return c.html(<Page title="Perfume houses" index {...base(c)}><Banner title="Perfume houses"><p>Each house makes, packs and sends its own perfume. We check every one before its shop opens.</p></Banner><div class="w band first">
+    <div class="houses">{list.map(s => <a class="house" href={'/houses/' + s.slug}><Arch p={{ ...s, id: s.slug, name: s.pname }} /><span><b>{s.name}</b><small>{s.town}, {s.province}. {many(s.n, 'perfume')}</small></span></a>)}
+      <a class="house open" href="/sell"><span class="arch none"><span class="in"><img src="/deco.svg" alt="" width="240" height="62" /></span></span><span><b>Your house here</b><small>Open a shop on Nocturne</small></span></a></div></div></Page>);
 });
 shop.get('/houses/:slug', async c => {
   const d = await forAll(async q => { const [s] = await q(`SELECT s.* FROM store s WHERE s.slug = $1 AND ${OPEN}`, [c.req.param('slug')]); return s && { s, list: await q(`SELECT ${COLS} ${LIVE} AND s.id = $1 ORDER BY p.position, p.created_at`, [s.id]) }; });
   if (!d) return c.notFound(); const { s, list } = d;
-  return c.html(<Page title={s.name} index note={s.about.slice(0, 160)} {...base(c)}><div class="w band first"><div class="hd"><h1>{s.name}</h1><p class="pre">{s.about}</p></div>
+  return c.html(<Page title={s.name} index note={s.about.slice(0, 160)} {...base(c)}><Banner title={s.name}><p class="pre">{s.about}</p></Banner><div class="w band first">
     {list.length ? <div class="grid">{list.map((p, i) => <Card p={p} eager={i < 3} />)}</div> : <p class="none">This house has no perfumes on show right now.</p>}
     <dl class="facts"><div><dt>Sends from</dt><dd>{s.town}, {s.province}</dd></div><div><dt>Delivery</dt><dd>{delivery(s)}</dd></div>{s.delivery_note && <div><dt>Good to know</dt><dd>{s.delivery_note}</dd></div>}<div><dt>Questions</dt><dd><a href={'/contact?house=' + s.slug}>Write to {s.name}</a></dd></div></dl></div></Page>);
 });
@@ -69,14 +72,14 @@ const delivery = (s: any) => s.delivery_cents ? `${rand(s.delivery_cents)} in So
 shop.get('/perfume/:house/:slug', async c => {
   const d = await forAll(async q => { const [p] = await q(`SELECT ${COLS} ${LIVE} AND s.slug = $1 AND p.slug = $2`, [c.req.param('house'), c.req.param('slug')]); return p && { p, more: await q(`SELECT ${COLS} ${LIVE} AND p.id <> $1 ORDER BY (s.id = $2) DESC, p.position LIMIT 3`, [p.id, p.store_id]) }; });
   if (!d) return c.notFound(); const { p, more } = d, notes = [['First', p.top], ['Then', p.heart], ['Last', p.base]].filter(n => n[1]);
-  return c.html(<Page title={p.name} index note={p.story.slice(0, 160)} image={src(p, 1200) ?? undefined} {...base(c)}><article class="w product"><div class="pic"><Shot p={p} big eager /></div><div class="buy">
+  return c.html(<Page title={p.name} index note={p.story.slice(0, 160)} image={src(p, 1200) ?? undefined} {...base(c)}><article class="product"><div class="pic"><Arch p={p} big eager /></div><div class="buy">
     <p class="by"><a href={'/houses/' + p.shop_slug}>{p.shop}</a></p><h1>{p.name}</h1><p class="price">{rand(p.price_cents)}</p><p class="story pre">{p.story}</p>
     {p.stock === 0 ? <p class="msg">Sold out for now.</p> : <form method="post" action="/bag" class="stackf" data-part><input type="hidden" name="id" value={p.id} /><button class="btn big" name="add" value="1">Add to bag</button></form>}
     {p.stock !== null && p.stock > 0 && p.stock <= 5 && <p class="soft">Only {p.stock} left.</p>}
     {notes.length > 0 && <dl class="notes">{notes.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
     <dl class="facts"><div><dt>Kind</dt><dd>{p.kind}, {p.size}</dd></div><div><dt>Delivery</dt><dd>{delivery(p)}</dd></div><div><dt>Sent from</dt><dd>{p.town}, {p.province}</dd></div>{p.ingredients && <div><dt>Ingredients</dt><dd>{p.ingredients}</dd></div>}</dl>
     <p class="soft s">Pay safely by card on Paystack. Perfume contains alcohol or oils, so try a little on your skin first if you have allergies, and keep it away from children and flames.</p></div></article>
-    {more.length > 0 && <section class="band w"><div class="hd"><h2>You may also like</h2></div><div class="grid">{more.map(m => <Card p={m} house />)}</div></section>}</Page>);
+    {more.length > 0 && <section class="band w"><div class="hd mid"><h2>You may also like</h2></div><div class="grid">{more.map(m => <Card p={m} house />)}</div></section>}</Page>);
 });
 shop.get('/pic/:id', async c => {
   const [p] = await forAll(q => q('SELECT type, bytes FROM picture WHERE id = $1', [uuid(c.req.param('id'))]));

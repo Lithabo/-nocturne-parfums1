@@ -4,9 +4,18 @@ mb.onclick = () => { const o = top.classList.toggle('open'); mb.setAttribute('ar
 if (document.body.classList.contains('over')) { const f = () => top.classList.toggle('solid', scrollY > 40); addEventListener('scroll', f, { passive: true }); f(); }
 // The photo you press glides into place on the next page.
 const vt = { hit: null };
-addEventListener('click', e => { const s = e.target.closest?.('a.card, a.house')?.querySelector('.shot'); vt.hit = s || null; });
-addEventListener('pageswap', e => { if (e.viewTransition && vt.hit) { vt.hit.style.viewTransitionName = 'perfume'; try { sessionStorage.setItem('vt', vt.hit.dataset.vt); } catch {} } });
-addEventListener('pagereveal', e => { let id; try { id = sessionStorage.getItem('vt'); sessionStorage.removeItem('vt'); } catch {} const s = e.viewTransition && id && $('.pic .shot'); if (s && s.dataset.vt === id) { s.style.viewTransitionName = 'perfume'; e.viewTransition.finished.finally(() => { s.style.viewTransitionName = ''; }); } });
+addEventListener('click', e => { const s = e.target.closest?.('a.card, a.house, .cast a, .picks a')?.querySelector('.arch, .stand'); vt.hit = s || null; });
+addEventListener('pageswap', e => { if (e.viewTransition && vt.hit) { vt.hit.style.viewTransitionName = 'perfume'; try { sessionStorage.setItem('vt', vt.hit.closest('[data-vt]').dataset.vt); } catch {} } });
+addEventListener('pagereveal', e => { let id; try { id = sessionStorage.getItem('vt'); sessionStorage.removeItem('vt'); } catch {} const s = e.viewTransition && id && $('.pic .arch'); if (s && s.dataset.vt === id) { s.style.viewTransitionName = 'perfume'; e.viewTransition.finished.finally(() => { s.style.viewTransitionName = ''; }); } });
+// The short film replaces the photo on bigger screens, unless the visitor asked for less movement or less data.
+const film = $('#film'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (film && !calm && innerWidth > 760 && !navigator.connection?.saveData) { film.addEventListener('playing', () => film.classList.add('on'), { once: true }); film.src = film.dataset.src; film.play().catch(() => {}); new IntersectionObserver(([e]) => e.isIntersecting ? film.play().catch(() => {}) : film.pause()).observe(film); }
+// The stage lights come up when you reach it.
+const stage = $('.stage');
+if (stage && !calm && stage.getBoundingClientRect().top > innerHeight * .8) { stage.classList.add('wait'); const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { stage.classList.remove('wait'); o.disconnect(); } }, { threshold: .28 }); o.observe(stage); }
+// Claude drafts a description from the notes the seller typed.
+const write = $('[data-write]');
+if (write) { write.hidden = false; const b = $('button', write), say = $('span', write), f = write.closest('form'); b.addEventListener('click', async () => { const box = f.elements.story; b.disabled = true; say.textContent = 'Writing…'; try { const d = new FormData(); for (const k of ['name', 'kind', 'size', 'top', 'heart', 'base', 'story']) d.set(k, f.elements[k].value); const r = await fetch('/desk/write', { method: 'POST', body: d }), t = await r.text(); if (!r.ok) throw new Error(r.status < 504 && t.length < 200 ? t : 'That did not work. Try again.'); box.value = t; box.focus(); say.textContent = 'Check every word. Is it all true?'; } catch (e) { say.textContent = e.message; } b.disabled = false; }); }
 // The bag slides in without leaving the page. Without this script, every button still works.
 const show = async r => {
   if (!r.ok) throw new Error(r.headers.get('content-type')?.startsWith('text/plain') ? await r.text() : 'That did not work. Try again.');

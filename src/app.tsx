@@ -10,6 +10,7 @@ import { allow, hash, ip, matches, signIn, signOut, useCode, whoIs, type User } 
 import { control } from './control.tsx';
 import { forAll } from './db.ts';
 import { desk } from './desk.tsx';
+import { find } from './find.tsx';
 import { sendMail } from './mail.ts';
 import { encryptSecret, generateRecoveryCodes, generateSecret, otpauthUri } from './mfa.ts';
 import { fromPaystack, keys, refunded, settle } from './pay.ts';
@@ -20,7 +21,7 @@ import { Help, Privacy, RULES, Terms } from './words.tsx';
 
 export const app = new Hono<Env>();
 app.use(secureHeaders({
-  contentSecurityPolicy: { defaultSrc: ["'none'"], scriptSrc: ["'self'"], styleSrc: ["'self'"], imgSrc: ["'self'", 'data:', 'blob:'], fontSrc: ["'self'"], connectSrc: ["'self'"], formAction: ["'self'", 'https://checkout.paystack.com', 'https://paystack.com'], baseUri: ["'none'"], frameAncestors: ["'none'"] },
+  contentSecurityPolicy: { defaultSrc: ["'none'"], scriptSrc: ["'self'"], styleSrc: ["'self'"], imgSrc: ["'self'", 'data:', 'blob:'], fontSrc: ["'self'"], connectSrc: ["'self'"], mediaSrc: ["'self'"], formAction: ["'self'", 'https://checkout.paystack.com', 'https://paystack.com'], baseUri: ["'none'"], frameAncestors: ["'none'"] },
   xFrameOptions: 'DENY', referrerPolicy: 'strict-origin-when-cross-origin', permissionsPolicy: { camera: [], microphone: [], geolocation: [], payment: [] },
 }));
 // Paystack posts here from its own computers, so this comes before the same-site check. Its signature is the proof.
@@ -66,8 +67,11 @@ app.get('/help', c => c.html(<Help {...base(c)} />)); app.get('/privacy', c => c
 app.get('/sell', async c => {
   const s = Object.fromEntries((await forAll(q => q("SELECT key, value FROM setting WHERE key IN ('fee_cents','commission_pct','trial_days')"))).map(r => [r.key, Number(r.value)]));
   return c.html(<Page title="Sell your perfume" index {...base(c)} over image="/img/counter-1600.webp"><section class="seller top1"><img src="/img/counter-1600.webp" srcset="/img/counter-900.webp 900w, /img/counter-1600.webp 1600w" sizes="100vw" alt="" width="1600" height="900" /><div class="w"><h1>Sell your perfume on Nocturne</h1><p>Your own shop page, card payments, invoices and orders, looked after by us. You make the scent.</p><a class="btn" href="/sell/join">Open a shop</a></div></section>
-    <section class="band w"><div class="hd"><h2>How it works</h2></div><ol class="how"><li><b>Tell us about your house</b><p>It takes about five minutes. We phone you to check who you are before your shop opens.</p></li><li><b>Put your perfumes on the shelf</b><p>Add a photo, the notes, the size and the price. Change them whenever you like.</p></li><li><b>Get paid and send</b><p>The buyer pays by card. You see the order and the address, print the invoice and send the parcel.</p></li></ol></section>
-    <section class="band w" id="price"><div class="hd"><h2>What it costs</h2><p>{s.fee_cents ? <>{rand(s.fee_cents)} a month{s.commission_pct ? `, and ${s.commission_pct}% of the perfumes you sell` : ', and nothing on top of each sale'}. {s.trial_days ? `Your first ${s.trial_days} days are free.` : ''}</> : 'We agree the price with you before you pay anything.'} Paystack also takes its own small charge from each card payment.</p></div><a class="btn" href="/sell/join">Open a shop</a></section></Page>);
+    <section class="band w"><div class="hd mid"><img class="deco" src="/deco.svg" alt="" width="240" height="62" /><h2>From your table to their door</h2></div><ol class="acts">
+      <li><div><h3>Register your house</h3><p>Fill in one form. You get your own shop desk straight away. We phone you to check who you are before buyers can see your shop.</p><a class="btn" href="/sell/join">Register</a></div><div class="mock" aria-hidden="true"><p>Open a shop</p><span>Shop name<i>Mist and Marula</i></span><span>Town or city<i>Polokwane</i></span><u>Send to Nocturne</u></div></li>
+      <li><div><h3>Upload your perfumes</h3><p>In your shop desk, open Perfumes and press “Add a perfume”. Choose a photo from your phone, then type the notes, the size and the price. Stuck for words? Press “Write it for me”, and check what it says.</p></div><div class="mock" aria-hidden="true"><p>Add a perfume</p><span class="up"><img src="/img/cut-solid.webp" alt="" width="90" loading="lazy" /><em>Choose a photo</em></span><span>Name<i>Marula Night</i></span><span>Price<i>R450</i></span><u>Save perfume</u></div></li>
+      <li><div><h3>Get paid and send</h3><p>The buyer pays by card. You see the order and the address, print the invoice and send the parcel. Your share goes to your bank account.</p></div><div class="mock" aria-hidden="true"><p>Orders</p><span>1001, Zanele D.<i>R450, paid</i></span><span>1002, Sipho M.<i>R900, paid</i></span><u>Mark as sent</u></div></li></ol></section>
+    <section class="band w price" id="price"><div class="hd mid"><h2>What it costs</h2><p>{s.fee_cents ? <>{rand(s.fee_cents)} a month{s.commission_pct ? `, and ${s.commission_pct}% of the perfumes you sell` : ', and nothing on top of each sale'}. {s.trial_days ? `Your first ${s.trial_days} days are free.` : ''}</> : 'We agree the price with you before you pay anything.'} Paystack also takes its own small charge from each card payment.</p></div><a class="btn" href="/sell/join">Open a shop</a></section></Page>);
 });
 app.get('/sell/join', c => c.html(<Page title="Open a shop" index {...base(c)} tone="paper"><div class="w small"><h1>Open a shop</h1><p class="lead">For perfume makers and shops in South Africa. We check each one, so nothing is for sale until we have spoken to you.</p>
   <form method="post" class="stackf" data-once><Guard /><fieldset><legend>Your house</legend><Field label="Shop name" name="shop" maxlength={60} hint="Buyers will see this" /><Field label="Registered business name, or your own full name" name="legal" maxlength={120} hint="This goes on invoices" /><div class="pair"><Field label="Town or city" name="town" maxlength={80} /><Select label="Province" name="province" options={provinces} /></div><label>What do you make?<textarea name="about" rows={4} maxlength={600} required></textarea></label></fieldset>
@@ -147,6 +151,7 @@ app.post('/security', async c => {
   await forAll(async q => { await q('UPDATE person SET mfa_secret = $2, mfa_on = true, mfa_step = $3, backup = $4 WHERE id = $1', [u.id, encryptSecret(secret, u.id), step, codes.hashed]); await q('DELETE FROM setting WHERE key = $1', ['mfa-new:' + u.id]); await q('DELETE FROM hit WHERE key = $1', ['code:' + u.id]); await q('DELETE FROM session WHERE person_id = $1 AND id <> $2', [u.id, u.session]); await q('INSERT INTO log (store_id, who, what) VALUES ($1,$2,$3)', [u.store_id, u.name, 'Turned on the second lock']); });
   return c.html(<Page title="Recovery codes" {...base(c)} tone="paper"><div class="w small"><h1>Write these down</h1><p class="lead">If you lose your phone, one of these gets you in. Each works once. We cannot show them again.</p><ul class="codes">{codes.plain.map(x => <li class="code">{x}</li>)}</ul><a class="btn big" href={home(u)}>I have written them down</a></div></Page>);
 });
+app.route('/find', find);
 app.route('/', shop);
 app.route('/desk', desk);
 app.route('/control', control);
