@@ -9,8 +9,8 @@ export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/
 export const many = (n: number, one: string, more = one + 's') => `${n} ${n === 1 ? one : more}`;
 const about = 'Perfume from South African houses. Buy safely by card, or open your own shop and sell the scents you make.';
 
-type P = { title: string; user?: User | null; children: Child; index?: boolean; tone?: 'night' | 'paper'; bag?: number; practice?: boolean; note?: string; image?: string; over?: boolean };
-export function Page({ title, user, children, index, tone = 'night', bag = 0, note = about, image, over }: P) {
+type P = { title: string; user?: User | null; children: Child; index?: boolean; tone?: 'dark' | 'paper'; bag?: number; practice?: boolean; note?: string; image?: string; over?: boolean };
+export function Page({ title, user, children, index, tone = 'dark', bag = 0, note = about, image, over }: P) {
   const u = user?.checked ? user : null;
   return <>{raw('<!doctype html>')}<html lang="en-ZA"><head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
