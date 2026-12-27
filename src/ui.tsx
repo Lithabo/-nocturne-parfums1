@@ -14,7 +14,7 @@ export function Page({ title, user, children, index, tone = 'dark', bag = 0, not
   const u = user?.checked ? user : null;
   return <>{raw('<!doctype html>')}<html lang="en-ZA"><head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
-    <title>{title === 'Nocturne' ? 'Nocturne | Perfume from South African houses' : `${title} | Nocturne`}</title><meta name="description" content={note} />
+    <title>{title === 'Aroma Hub' ? 'Aroma Hub | Perfume from South African houses' : `${title} | Aroma Hub`}</title><meta name="description" content={note} />
     {(!index || process.env.REVIEW === '1') && <meta name="robots" content="noindex" />}
     {index && <><meta property="og:title" content={title} /><meta property="og:description" content={note} /><meta property="og:type" content="website" />{image && <meta property="og:image" content={(process.env.PUBLIC_URL ?? '') + image} />}</>}
     <meta name="theme-color" content="#12040a" /><link rel="icon" href="/icon.svg" type="image/svg+xml" />
@@ -23,12 +23,12 @@ export function Page({ title, user, children, index, tone = 'dark', bag = 0, not
     <a class="skip" href="#main">Skip to the page</a>
     <header class="top"><div class="w"><nav id="nav" aria-label="Main"><a href="/perfumes">Perfumes</a><a href="/find">Find your scent</a><a href="/houses">Houses</a>
         <span class="more"><a href="/sell">Sell with us</a><a href="/help">Help</a>{u ? <>{u.store_id && <a href="/desk">Shop desk</a>}{u.role === 'platform' && <a href="/control">Control</a>}<form method="post" action="/logout"><button class="as-link">Log out</button></form></> : <a href="/login">Log in</a>}</span></nav>
-      <a class="brand" href="/">Nocturne</a>
+      <a class="brand" href="/">Aroma Hub</a>
       <div class="side">{u ? <>{u.store_id && <a href="/desk">Shop desk</a>}{u.role === 'platform' && <a href="/control">Control</a>}<form method="post" action="/logout"><button class="as-link">Log out</button></form></> : <><a href="/sell">Sell with us</a><a href="/login">Log in</a></>}</div>
       <a class="bag" href="/bag" data-bag><Bagged n={bag} /></a>
       <button type="button" id="mb" aria-expanded="false" aria-controls="nav">Menu</button></div></header>
     <main id="main">{children}</main>
-    <footer><div class="w"><img class="deco" src="/deco.svg" alt="" width="240" height="62" /><p class="mark" aria-hidden="true">Nocturne</p><div class="ft">
+    <footer><div class="w"><img class="deco" src="/deco.svg" alt="" width="240" height="62" /><p class="mark" aria-hidden="true">Aroma Hub</p><div class="ft">
       <nav aria-label="Shop"><b>Shop</b><a href="/perfumes">All perfumes</a><a href="/find">Find your scent</a><a href="/houses">Perfume houses</a></nav>
       <nav aria-label="Sell"><b>Sell</b><a href="/sell">Open a shop</a><a href="/login">Log in to your shop</a></nav>
       <nav aria-label="Help"><b>Help</b><a href="/help">Delivery and returns</a><a href="/contact">Contact us</a></nav><nav aria-label="Rules"><b>Rules</b><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav></div>

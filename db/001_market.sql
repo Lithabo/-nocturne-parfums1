@@ -1,4 +1,4 @@
--- Nocturne: a perfume marketplace. Each shop sees only its own rows; the database itself enforces it.
+-- Aroma Hub: a perfume marketplace. Each shop sees only its own rows; the database itself enforces it.
 CREATE TABLE store (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   slug text NOT NULL UNIQUE CHECK (slug ~ '^[a-z0-9][a-z0-9-]{1,39}$'),
@@ -54,7 +54,7 @@ CREATE TABLE orders (
   UNIQUE (store_id, number), CHECK (state = 'waiting' OR (paid_at IS NOT NULL AND number IS NOT NULL))
 );
 CREATE INDEX ON orders (store_id, state, paid_at DESC);
--- What a shop owes for its place on Nocturne.
+-- What a shop owes for its place on Aroma Hub.
 CREATE TABLE fee (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), number int GENERATED ALWAYS AS IDENTITY UNIQUE,
   store_id uuid NOT NULL REFERENCES store ON DELETE RESTRICT, month date NOT NULL,

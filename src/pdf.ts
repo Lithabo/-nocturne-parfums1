@@ -10,7 +10,7 @@ function wrap(s: string, f: PDFFont, size: number, w: number) {
 type Doc = { title: string; number: string; date: string; status: string; from: string[]; to: string[]; rows: { what: string; qty: number; each: number; total: number }[]; sums: [string, string][]; total: string; notes: string[] };
 async function make(d: Doc) {
   const pdf = await PDFDocument.create(), n = await pdf.embedFont(StandardFonts.Helvetica), b = await pdf.embedFont(StandardFonts.HelveticaBold);
-  pdf.setTitle(`${d.title} ${d.number}`); pdf.setProducer('Nocturne'); pdf.setCreator('Nocturne');
+  pdf.setTitle(`${d.title} ${d.number}`); pdf.setProducer('Aroma Hub'); pdf.setCreator('Aroma Hub');
   let p = pdf.addPage([595.28, 841.89]), y = 780; const L = 56, R = 539;
   const put = (s: string, x: number, at: number, o: { f?: PDFFont; s?: number; c?: any; r?: boolean } = {}) => { const f = o.f ?? n, size = o.s ?? 10, t = plain(s); p.drawText(t, { x: o.r ? x - f.widthOfTextAtSize(t, size) : x, y: at, size, font: f, color: o.c ?? ink }); };
   put(d.title, L, y, { f: b, s: 24 }); put(d.status, R, y + 4, { f: b, s: 11, c: brass, r: true });
@@ -39,12 +39,12 @@ export const orderPdf = (o: any) => make({
   to: [o.buyer.name, o.buyer.address, `${o.buyer.city}, ${o.buyer.province}, ${o.buyer.postcode}`, o.buyer.email, o.buyer.phone],
   rows: o.items.map((i: any) => ({ what: `${i.name}, ${i.size}`, qty: i.qty, each: i.cents, total: i.cents * i.qty })),
   sums: [['Perfumes', rand(o.goods_cents)], ['Delivery', o.delivery_cents ? rand(o.delivery_cents) : 'Free'], ...(o.seller.vat_no ? [['VAT at 15%, included', rand(vatOf(o.total_cents))] as [string, string]] : [])],
-  total: rand(o.total_cents), notes: [`Bought on Nocturne and sold by ${o.seller.legal_name}.`, o.practice ? 'This was made while the shop was in practice. No money was paid.' : `Paid by ${o.channel === 'card' ? 'card' : String(o.channel).replace(/_/g, ' ')} through Paystack.`],
+  total: rand(o.total_cents), notes: [`Bought on Aroma Hub and sold by ${o.seller.legal_name}.`, o.practice ? 'This was made while the shop was in practice. No money was paid.' : `Paid by ${o.channel === 'card' ? 'card' : String(o.channel).replace(/_/g, ' ')} through Paystack.`],
 });
 export const feeNo = (n: number) => 'NOC-' + String(n).padStart(4, '0');
 export const feePdf = (f: any, s: any, vat?: string) => make({
   title: vat ? 'Tax invoice' : 'Invoice', number: feeNo(f.number), date: day(f.created_at), status: f.state === 'paid' ? `Paid on ${day(f.paid_on)}` : f.state === 'cancelled' ? 'Cancelled' : `Pay by ${day(f.due)}`,
-  from: ['Lithabo Holdings', 'For Nocturne', vat ? `VAT number ${vat}` : '', 'info@libotech.ai', '076 474 6836'], to: [s.legal_name, s.legal_name === s.name ? '' : `Trading as ${s.name}`, s.address, s.vat_no && `VAT number ${s.vat_no}`, s.email],
-  rows: [{ what: `Your shop on Nocturne, ${monthName(f.month)}`, qty: 1, each: f.total_cents, total: f.total_cents }], sums: vat ? [['VAT at 15%, included', rand(vatOf(f.total_cents))]] : [], total: rand(f.total_cents),
+  from: ['Lithabo Holdings', 'For Aroma Hub', vat ? `VAT number ${vat}` : '', 'info@libotech.ai', '076 474 6836'], to: [s.legal_name, s.legal_name === s.name ? '' : `Trading as ${s.name}`, s.address, s.vat_no && `VAT number ${s.vat_no}`, s.email],
+  rows: [{ what: `Your shop on Aroma Hub, ${monthName(f.month)}`, qty: 1, each: f.total_cents, total: f.total_cents }], sums: vat ? [['VAT at 15%, included', rand(vatOf(f.total_cents))]] : [], total: rand(f.total_cents),
   notes: f.state === 'sent' ? ['Pay by card in your shop desk, under Account.'] : [],
 });

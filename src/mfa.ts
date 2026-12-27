@@ -91,7 +91,7 @@ export function verifyTotp(base32Secret: string, code: string, now = Date.now())
   return null;
 }
 
-export function otpauthUri(base32Secret: string, accountName: string, issuer = "Nocturne"): string {
+export function otpauthUri(base32Secret: string, accountName: string, issuer = "Aroma Hub"): string {
   const label = encodeURIComponent(`${issuer}:${accountName}`);
   const params = new URLSearchParams({
     secret: base32Secret,

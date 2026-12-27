@@ -1,6 +1,6 @@
-# Nocturne
+# Aroma Hub
 
-A perfume marketplace for South African houses, made by LiboTech for Lithabo Holdings. Buyers pay by card on Paystack. Each house has its own shop, orders, invoices and bank account, and pays a monthly price to Nocturne.
+A perfume marketplace for South African houses, made by LiboTech for Lithabo Holdings. Buyers pay by card on Paystack. Each house has its own shop, orders, invoices and bank account, and pays a monthly price to Aroma Hub.
 
 - `src/shop.tsx` the storefront, bag, checkout and order pages
 - `src/desk.tsx` the desk where a house runs its shop

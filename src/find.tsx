@@ -46,7 +46,7 @@ async function clever(c: C, list: any[], a: Record<string, string>, own: string)
 export const FindForm = ({ a = {}, own = '' }: { a?: Record<string, string>; own?: string }) => <form method="post" action="/find" class="finder" data-once>
   {questions.map(q => <fieldset><legend>{q.ask}</legend><div class="pills">{q.options.map(([v, t]) => <label><input type="radio" name={q.name} value={v} required checked={a[q.name] === v} /><span>{t}</span></label>)}</div></fieldset>)}
   <label class="own">Or tell us in your own words<input name="own" maxlength={200} value={own} placeholder="Like rain on warm stone in my grandmother’s garden" /></label><button class="btn big">Find my perfume</button></form>;
-find.get('/', c => c.html(<Page title="Find your scent" index {...base(c)} silk><section class="w findp"><h1>Find your scent</h1><p class="lead">Answer three questions. We read every perfume on Nocturne and choose the ones that suit you.</p><FindForm /></section></Page>));
+find.get('/', c => c.html(<Page title="Find your scent" index {...base(c)} silk><section class="w findp"><h1>Find your scent</h1><p class="lead">Answer three questions. We read every perfume on Aroma Hub and choose the ones that suit you.</p><FindForm /></section></Page>));
 find.post('/', async c => {
   if (!(await allow('find:' + ip(c), 20, 3600))) throw new Oops('That is a lot of searches. Try again in an hour.');
   const f = await c.req.parseBody(), a = Object.fromEntries(questions.map(q => [q.name, String(f[q.name] ?? '')])), own = long(f.own, 'Your own words', 200, false);
