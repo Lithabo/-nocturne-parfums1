@@ -96,7 +96,9 @@ test('Paystack: only the owner with a fresh code can save the key, and it is sto
 test('a shop needs the second lock and a bank account before anybody can pay it', async () => {
   const b = new Browser(), [p] = await forAll(q => q('SELECT id, slug FROM product WHERE store_id = $1', [shopId])); await b.go('/bag', { id: p.id, add: '1' });
   assert.match((await b.go('/checkout/mist-marula')).body, /cannot take card payments yet/); assert.equal((await b.go('/checkout/mist-marula', buyer)).status, 400);
+  assert.match((await seller.go('/desk')).body, /Keep your shop safe/);
   assert.match((await seller.go('/desk/payouts')).body, /second lock/); ({ s: sellerSecret } = await lock2(seller));
+  assert.doesNotMatch((await seller.go('/desk')).body, /Keep your shop safe/);
   assert.match((await seller.go('/desk/payouts')).body, /Capitec/); assert.equal((await seller.go('/desk/payouts', { bank: '470010', account: '1234567890', code: '111111' })).status, 400);
   assert.match((await seller.go('/desk/payouts', { bank: '470010', account: '1234567890', code: code(sellerSecret) })).to, /ok=1/);
   const [s] = await forAll(q => q('SELECT * FROM store WHERE id = $1', [shopId])); assert.deepEqual([s.subaccount, s.bank_last4], ['ACCT_seller1', '7890']); assert.doesNotMatch(JSON.stringify(s), /1234567890/);
