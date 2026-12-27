@@ -13,7 +13,7 @@ if (film && !calm && innerWidth > 760 && !navigator.connection?.saveData) { film
 // The stage lights come up when you reach it.
 const stage = $('.stage');
 if (stage && !calm && stage.getBoundingClientRect().top > innerHeight * .8) { stage.classList.add('wait'); const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { stage.classList.remove('wait'); o.disconnect(); } }, { threshold: .28 }); o.observe(stage); }
-// Claude drafts a description from the notes the seller typed.
+// AI drafts a description from the notes the seller typed.
 const write = $('[data-write]');
 if (write) { write.hidden = false; const b = $('button', write), say = $('span', write), f = write.closest('form'); b.addEventListener('click', async () => { const box = f.elements.story; b.disabled = true; say.textContent = 'Writing…'; try { const d = new FormData(); for (const k of ['name', 'kind', 'size', 'top', 'heart', 'base', 'story']) d.set(k, f.elements[k].value); const r = await fetch('/desk/write', { method: 'POST', body: d }), t = await r.text(); if (!r.ok) throw new Error(r.status < 504 && t.length < 200 ? t : 'That did not work. Try again.'); box.value = t; box.focus(); say.textContent = 'Check every word. Is it all true?'; } catch (e) { say.textContent = e.message; } b.disabled = false; }); }
 // The bag slides in without leaving the page. Without this script, every button still works.
